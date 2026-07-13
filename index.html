@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Typing Timer</title>
+    <title>ToastedPixels Typing Timer</title>
+
+    <!-- Discord Embed -->
+    <meta property="og:title" content="ToastedPixels has been typing for...">
+    <meta property="og:description" content="Click to see how long ToastedPixels has been typing.">
+    <meta property="og:type" content="website">
+    <meta property="theme-color" content="#5865F2">
 
     <style>
         * {
@@ -19,14 +25,14 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
             text-align: center;
+            min-height: 100vh;
         }
 
         h1 {
             font-size: 2.5rem;
             font-weight: normal;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         #timer {
@@ -35,19 +41,17 @@
             font-weight: bold;
         }
 
-        #toggle {
+        button {
             margin-top: 25px;
             padding: 8px 14px;
-            font-size: 0.9rem;
-            color: white;
             background: #222;
+            color: white;
             border: 1px solid #444;
             border-radius: 6px;
             cursor: pointer;
-            transition: background 0.2s;
         }
 
-        #toggle:hover {
+        button:hover {
             background: #333;
         }
     </style>
@@ -65,51 +69,52 @@
 </div>
 
 <script>
-const start = new Date("2026-07-12T14:08:38");
-const timer = document.getElementById("timer");
-const button = document.getElementById("toggle");
+    // 12 July 2026 14:08:38 Europe/Paris = 12:08:38 UTC
+    const start = new Date(Date.UTC(2026, 6, 12, 12, 8, 38));
 
-let onlyHours = false;
+    const timer = document.getElementById("timer");
+    const button = document.getElementById("toggle");
 
-button.addEventListener("click", () => {
-    onlyHours = !onlyHours;
+    let onlyHours = false;
 
-    button.textContent = onlyHours
-        ? "Show with days"
-        : "Show in only hours (remove days)";
+    function pad(n) {
+        return String(n).padStart(2, "0");
+    }
+
+    function updateTimer() {
+        let diff = Math.floor((Date.now() - start.getTime()) / 1000);
+
+        if (diff < 0) diff = 0;
+
+        if (onlyHours) {
+            const hours = Math.floor(diff / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+
+            timer.textContent = `${hours}h ${pad(minutes)}m ${pad(seconds)}s`;
+        } else {
+            const days = Math.floor(diff / 86400);
+            const hours = Math.floor((diff % 86400) / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+
+            timer.textContent =
+                `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+        }
+    }
+
+    button.addEventListener("click", () => {
+        onlyHours = !onlyHours;
+
+        button.textContent = onlyHours
+            ? "Show with days"
+            : "Show in only hours (remove days)";
+
+        updateTimer();
+    });
 
     updateTimer();
-});
-
-function pad(n) {
-    return String(n).padStart(2, "0");
-}
-
-function updateTimer() {
-    let diff = Math.floor((Date.now() - start.getTime()) / 1000);
-
-    if (diff < 0) diff = 0;
-
-    if (onlyHours) {
-        const hours = Math.floor(diff / 3600);
-        const minutes = Math.floor((diff % 3600) / 60);
-        const seconds = diff % 60;
-
-        timer.textContent =
-            `${hours}h ${pad(minutes)}m ${pad(seconds)}s`;
-    } else {
-        const days = Math.floor(diff / 86400);
-        const hours = Math.floor((diff % 86400) / 3600);
-        const minutes = Math.floor((diff % 3600) / 60);
-        const seconds = diff % 60;
-
-        timer.textContent =
-            `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
-    }
-}
-
-updateTimer();
-setInterval(updateTimer, 1000);
+    setInterval(updateTimer, 1000);
 </script>
 
 </body>
